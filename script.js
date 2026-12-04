@@ -103,3 +103,25 @@ function tick() {
 }
 tick();
 setInterval(tick, 1000);
+
+// Background music controls
+const backgroundMusic = document.getElementById("backgroundMusic");
+const musicToggle = document.getElementById("musicToggle");
+
+if (backgroundMusic && musicToggle) {
+    backgroundMusic.volume = 0.35;
+
+    musicToggle.addEventListener("click", async () => {
+        if (backgroundMusic.paused) {
+            try {
+                await backgroundMusic.play();
+                musicToggle.textContent = "Ⅱ Pause Music";
+            } catch (error) {
+                musicToggle.textContent = "▶ Try Again";
+            }
+        } else {
+            backgroundMusic.pause();
+            musicToggle.textContent = "▶ Play Music";
+        }
+    });
+}
