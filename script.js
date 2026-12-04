@@ -66,16 +66,41 @@ function render() {
 }
 function openMission(index) {
   const m = missions[index];
-  $("dialog-number").textContent = `FILE ${(index+1).toString().padStart(2,"0")} // DECRYPTED`;
+
+  $("dialog-number").textContent =
+    `FILE ${(index + 1).toString().padStart(2,"0")} // DECRYPTED`;
+
   $("dialog-title").textContent = m.title;
   $("dialog-body").textContent = m.intro;
   $("dialog-gift").textContent = m.gift;
+
+  // Show the Tic-Tac-Toe game only in File 01.
+  const firstGiftGame = $("firstGiftGame");
+  const dialogGift = $("dialog-gift");
+
+  if (firstGiftGame) {
+    firstGiftGame.classList.toggle("hidden", index !== 0);
+  }
+
+  if (dialogGift) {
+    dialogGift.classList.toggle("hidden", index === 0);
+  }
+
   $("puzzle-area").classList.toggle("hidden", !m.puzzle);
   $("puzzle-reveal").classList.add("hidden");
   $("puzzle-feedback").textContent = "";
   $("puzzle-answer").value = "";
+
   activePuzzle = m.puzzle || null;
-  if (activePuzzle) $("puzzle-question").textContent = activePuzzle.q;
+
+  if (activePuzzle) {
+    $("puzzle-question").textContent = activePuzzle.q;
+  }
+
+  if (index === 0 && window.resetAgentGame) {
+    window.resetAgentGame();
+  }
+
   dialog.showModal();
 }
 $("submit-answer").addEventListener("click", () => {
