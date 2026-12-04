@@ -125,3 +125,144 @@ if (backgroundMusic && musicToggle) {
         }
     });
 }
+
+/* AGENT BEAR - TIC TAC TOE MISSION */
+
+(() => {
+    const cells = document.querySelectorAll(".game-cell");
+    const status = document.getElementById("gameStatus");
+    const reveal = document.getElementById("codeReveal");
+    const restart = document.getElementById("restartGame");
+
+    if (!cells.length || !status || !reveal || !restart) return;
+
+    let board = Array(9).fill("");
+    let gameOver = false;
+    let playerTurn = true;
+
+    const winningLines = [
+        [0, 1, 2], [3, 4, 5],
+        [6, 7, 8], [0, 3, 6],
+        [1, 4, 7], [2, 5, 8],
+        [0, 4, 8], [2, 4, 6]
+    ];
+
+    function getWinner() {
+        for (const line of winningLines) {
+            const [a, b, c] = line;
+
+            if (
+                board[a] &&
+                board[a] === board[b] &&
+                board[a] === board[c]
+            ) {
+                return board[a];
+            }
+        }
+
+        return null;
+    }
+
+    function render() {
+        cells.forEach((cell, i) => {
+            cell.textContent = board[i];
+            cell.disabled = !!board[i] || gameOver;
+        });
+    }
+
+    function checkGame() {
+        const winner = getWinner();
+
+        if (winner === "X") {
+            gameOver = true;
+            status.textContent = "MISSION ACCOMPLISHED. YOU WON!";
+            reveal.hidden = false;
+            render();
+            return true;
+        }
+
+        if (winner === "O") {
+            gameOver = true;
+            status.textContent = "SYSTEM WINS. TRY AGAIN, AGENT.";
+            render();
+            return true;
+        }
+
+        if (board.every(cell => cell !== "")) {
+            gameOver = true;
+            status.textContent = "DRAW. THE SYSTEM SURVIVED.";
+            render();
+            return true;
+        }
+
+        return false;
+    }
+
+    function computerMove() {
+        const available = board
+            .map((value, index) => value === "" ? index : null)
+            .filter(index => index !== null);
+
+        // Try to win first, then block the player.
+        function findMove(symbol) {
+            for (const index of available) {
+                board[index] = symbol;
+                const wins = getWinner() === symbol;
+                board[index] = "";
+
+                if (wins) return index;
+            }
+
+            return null;
+        }
+
+        let move = findMove("O");
+
+        if (move === null) {
+            move = findMove("X");
+        }
+
+        if (move === null) {
+            move = available[Math.floor(Math.random() * available.length)];
+        }
+
+        if (move !== undefined && move !== null) {
+            board[move] = "O";
+        }
+
+        render();
+
+        if (!checkGame()) {
+            playerTurn = true;
+            status.textContent = "Your turn, Agent Bear. You are X.";
+        }
+    }
+
+    cells.forEach((cell, index) => {
+        cell.addEventListener("click", () => {
+            if (gameOver || !playerTurn || board[index]) return;
+
+            board[index] = "X";
+            playerTurn = false;
+            render();
+
+            if (checkGame()) return;
+
+            status.textContent = "The system is thinking...";
+
+            setTimeout(computerMove, 450);
+        });
+    });
+
+    restart.addEventListener("click", () => {
+        board = Array(9).fill("");
+        gameOver = false;
+        playerTurn = true;
+        reveal.hidden = true;
+        status.textContent = "Your turn, Agent Bear. You are X.";
+        render();
+    });
+
+    render();
+})();
+
