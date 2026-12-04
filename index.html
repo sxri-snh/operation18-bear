@@ -83,9 +83,40 @@
       <div id="puzzle-reveal" class="puzzle-reveal hidden"></div>
     </div>
     <div class="gift-content">
-      <span class="section-kicker">CONTENTS OF THIS FILE</span>
-      <p id="dialog-gift"></p>
+  <span class="section-kicker">CONTENTS OF THIS FILE</span>
+  <p id="dialog-gift"></p>
+
+  <!-- FIRST GIFT: TIC TAC TOE -->
+  <div id="firstGiftGame" class="gift-game hidden">
+    <p class="classified">MISSION 001 // AGENT BEAR'S TRIAL</p>
+    <h3>DEFEAT THE SYSTEM</h3>
+    <p>Win three in a row to recover your access code.</p>
+
+    <div id="gameStatus">Your turn, Agent Bear. You are X.</div>
+
+    <div class="tic-tac-toe" id="ticTacToe">
+      <button class="game-cell" data-index="0"></button>
+      <button class="game-cell" data-index="1"></button>
+      <button class="game-cell" data-index="2"></button>
+      <button class="game-cell" data-index="3"></button>
+      <button class="game-cell" data-index="4"></button>
+      <button class="game-cell" data-index="5"></button>
+      <button class="game-cell" data-index="6"></button>
+      <button class="game-cell" data-index="7"></button>
+      <button class="game-cell" data-index="8"></button>
     </div>
+
+    <div id="codeReveal" class="code-reveal hidden">
+      <p class="classified">MISSION ACCOMPLISHED</p>
+      <h3>ACCESS CODE RECOVERED</h3>
+      <div class="secret-code">Backdrop</div>
+      <p>Send this access code to your girlfriend to claim your first birthday gift.</p>
+      <p class="classified">REPORT BACK TO YOUR HANDLER.</p>
+    </div>
+
+    <button id="restartGame" class="button">RESTART MISSION</button>
+  </div>
+</div>
     <p class="dialog-signoff">END OF TRANSMISSION // AGENT BEAR</p>
   </dialog>
 
