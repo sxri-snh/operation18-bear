@@ -1,0 +1,105 @@
+// OPERATION: 18 (BUT ACTUALLY 19)
+// All timestamps are India Standard Time (Asia/Kolkata).
+// Edit the titles, messages, gifts and puzzles below before publishing.
+
+const IST = "Asia/Kolkata";
+const missions = [
+  { date:"2026-12-04T12:00:00+05:30", title:"THE FIRST CONTACT", intro:"Every investigation begins with a first lead. This one begins with you.", gift:"[Add your opening letter or first surprise here.]" },
+  { date:"2026-12-08T12:00:00+05:30", title:"EVIDENCE OF AFFECTION", intro:"The evidence is stacking up. Your next assignment is to inspect the clues.", gift:"[Add a favourite photo, memory or note here.]", puzzle:{q:"I have pages but I am not a book. I hold moments but cannot make them. What am I?", a:["photo album","album"], reveal:"Correct. Your next clue: some of my favourite moments are the ordinary ones with you."} },
+  { date:"2026-12-12T12:00:00+05:30", title:"A SOUND LEAD", intro:"Intercepted audio has been recovered for Agent Bear.", gift:"[Add a voice note or playlist link here.]" },
+  { date:"2026-12-16T12:00:00+05:30", title:"THE MEMORY TEST", intro:"A good investigator notices the details. Let's see what you remember.", gift:"[Add a relationship quiz or a shared memory here.]", puzzle:{q:"What gets bigger the more you take away from it?", a:["a hole","hole"], reveal:"Correct. You have a suspiciously good instinct. Your bonus: [add a personal memory]."} },
+  { date:"2026-12-20T12:00:00+05:30", title:"THE WRITTEN STATEMENT", intro:"A statement has been prepared by someone who knows the subject rather well.", gift:"[Add a handwritten-style digital letter here.]" },
+  { date:"2026-12-24T12:00:00+05:30", title:"OPERATION: DISTRACTION", intro:"Your mission is to take a break from investigating and enjoy this little surprise.", gift:"[Add a game, meme collection, mini challenge or funny gift here.]" },
+  { date:"2026-12-28T12:00:00+05:30", title:"THE SOUNDTRACK", intro:"Every agent needs a soundtrack. This one has been compiled with a particular person in mind.", gift:"[Paste your playlist link here.]" },
+  { date:"2027-01-01T12:00:00+05:30", title:"NEW YEAR, NEW EVIDENCE", intro:"A new year brings a new file, and more reasons to celebrate you.", gift:"[Add a New Year message or a list of hopes for the year together.]" },
+  { date:"2027-01-05T12:00:00+05:30", title:"THE PHOTO EVIDENCE", intro:"Visual evidence has been submitted. Handle with care; it may cause smiling.", gift:"[Add a photo collage or video link here.]", puzzle:{q:"I can be kept, shared, and broken, but I am not an object. What am I?", a:["promise","a promise"], reveal:"Correct. Here's one promise from me: [add your promise]."} },
+  { date:"2027-01-09T12:00:00+05:30", title:"THE DATE NIGHT FILE", intro:"An undercover assignment requires two agents. Your partner has already been selected.", gift:"[Add your virtual date invitation and details here.]" },
+  { date:"2027-01-13T12:00:00+05:30", title:"TEN COUNTS OF EVIDENCE", intro:"The case contains several reasons why Agent Bear is exceptional.", gift:"[Write 10 things you appreciate about him.]" },
+  { date:"2027-01-17T12:00:00+05:30", title:"THE FUTURE LEAD", intro:"Investigators have uncovered plans for future adventures.", gift:"[Add a list of things you want to do together someday.]" },
+  { date:"2027-01-21T12:00:00+05:30", title:"A MESSAGE FROM HQ", intro:"Headquarters has authorised a more personal transmission.", gift:"[Add a heartfelt video or voice recording.]" },
+  { date:"2027-01-25T12:00:00+05:30", title:"THE HIDDEN CLUE", intro:"A final clue has been hidden in this file. Read carefully.", gift:"[Add a riddle that points to a gift, memory or inside joke.]", puzzle:{q:"What belongs to you, but other people use it more than you do?", a:["your name","name"], reveal:"Correct. Your name is one of my favourite things to say. [Add another personal reveal here]."} },
+  { date:"2027-01-29T12:00:00+05:30", title:"48-HOUR NOTICE", intro:"The final stage is approaching. This file contains a clue about what is coming.", gift:"[Add a clue or teaser for the birthday surprise.]" },
+  { date:"2027-01-30T12:00:00+05:30", title:"THE PENULTIMATE FILE", intro:"One more step before the final birthday operation.", gift:"[Add a special gift, coupon or message.]" },
+  { date:"2027-01-31T12:00:00+05:30", title:"MIDNIGHT EVE", intro:"Agent Bear, the investigation is nearly complete. Save this message for tonight.", gift:"[Add a letter for him to read before midnight.]" },
+  { date:"2027-02-01T00:00:00+05:30", title:"THE FINAL REVEAL", intro:"MISSION COMPLETE. Happy birthday, Agent Bear. The entire operation was designed to remind you how loved you are.", gift:"[PUT THE BIG BIRTHDAY GIFT HERE: a personal letter, surprise reveal, gift link, video or details of a future visit.]" }
+];
+
+const $ = (id) => document.getElementById(id);
+const grid = $("missions");
+const dialog = $("file-dialog");
+let activePuzzle = null;
+
+function nowIST() {
+  // Date.now() is an absolute timestamp; comparing it with ISO timestamps containing +05:30 is timezone-safe.
+  return Date.now();
+}
+function formatRelease(iso) {
+  return new Intl.DateTimeFormat("en-IN", { timeZone: IST, day:"2-digit", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit", hour12:true }).format(new Date(iso)) + " IST";
+}
+function timeLeft(ms) {
+  if (ms <= 0) return "AVAILABLE NOW";
+  const total = Math.floor(ms / 1000);
+  const d = Math.floor(total / 86400), h = Math.floor((total % 86400) / 3600);
+  const m = Math.floor((total % 3600) / 60), s = total % 60;
+  return `${d}D ${String(h).padStart(2,"0")}H ${String(m).padStart(2,"0")}M ${String(s).padStart(2,"0")}S`;
+}
+function render() {
+  const now = nowIST();
+  let opened = 0;
+  grid.innerHTML = "";
+  missions.forEach((m, i) => {
+    const unlocked = now >= new Date(m.date).getTime();
+    if (unlocked) opened++;
+    const card = document.createElement("button");
+    card.className = `mission ${unlocked ? "unlocked" : ""} ${i === 17 ? "final" : ""}`;
+    card.disabled = !unlocked;
+    card.innerHTML = `
+      <div class="mission-top"><span class="mission-number">FILE // ${(i+1).toString().padStart(2,"0")}</span><span class="file-icon">${unlocked ? "▣" : "▤"}</span></div>
+      <h3>${m.title}</h3>
+      <div class="mission-status">${unlocked ? "● DECRYPTED · OPEN FILE" : "◉ SEALED · ACCESS DENIED"}</div>
+      <div class="release">${unlocked ? "RELEASED" : formatRelease(m.date)}</div>`;
+    if (unlocked) card.addEventListener("click", () => openMission(i));
+    grid.appendChild(card);
+  });
+  $("progress").textContent = `${opened} / 18 FILES ACCESSED`;
+  $("progress-fill").style.width = `${opened / 18 * 100}%`;
+}
+function openMission(index) {
+  const m = missions[index];
+  $("dialog-number").textContent = `FILE ${(index+1).toString().padStart(2,"0")} // DECRYPTED`;
+  $("dialog-title").textContent = m.title;
+  $("dialog-body").textContent = m.intro;
+  $("dialog-gift").textContent = m.gift;
+  $("puzzle-area").classList.toggle("hidden", !m.puzzle);
+  $("puzzle-reveal").classList.add("hidden");
+  $("puzzle-feedback").textContent = "";
+  $("puzzle-answer").value = "";
+  activePuzzle = m.puzzle || null;
+  if (activePuzzle) $("puzzle-question").textContent = activePuzzle.q;
+  dialog.showModal();
+}
+$("submit-answer").addEventListener("click", () => {
+  if (!activePuzzle) return;
+  const answer = $("puzzle-answer").value.trim().toLowerCase().replace(/[.!?]/g,"");
+  const accepted = activePuzzle.a.map(a => a.toLowerCase());
+  if (accepted.includes(answer)) {
+    $("puzzle-feedback").textContent = "ACCESS GRANTED.";
+    $("puzzle-reveal").textContent = activePuzzle.reveal;
+    $("puzzle-reveal").classList.remove("hidden");
+  } else {
+    $("puzzle-feedback").textContent = "ACCESS DENIED. Review the clue and try again.";
+  }
+});
+$("puzzle-answer").addEventListener("keydown", e => { if (e.key === "Enter") $("submit-answer").click(); });
+$("close-dialog").addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+
+function tick() {
+  const now = new Date();
+  $("ist-clock").textContent = new Intl.DateTimeFormat("en-IN", { timeZone:IST, hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:true }).format(now);
+  const finalTime = new Date(missions[17].date).getTime();
+  $("final-countdown").textContent = timeLeft(finalTime - Date.now());
+  render();
+}
+tick();
+setInterval(tick, 1000);
