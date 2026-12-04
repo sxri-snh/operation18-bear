@@ -153,17 +153,22 @@ if (backgroundMusic && musicToggle) {
 
 /* AGENT BEAR - TIC TAC TOE MISSION */
 
+/* AGENT BEAR - TIC TAC TOE MISSION */
+
 (() => {
-    const cells = document.querySelectorAll(".game-cell");
+    const game = document.getElementById("ticTacToe");
     const status = document.getElementById("gameStatus");
     const reveal = document.getElementById("codeReveal");
     const restart = document.getElementById("restartGame");
 
-    if (!cells.length || !status || !reveal || !restart) return;
+    if (!game || !status || !reveal || !restart) return;
+
+    const cells = game.querySelectorAll(".game-cell");
 
     let board = Array(9).fill("");
     let gameOver = false;
     let playerTurn = true;
+    let computerTimer = null;
 
     const winningLines = [
         [0, 1, 2], [3, 4, 5],
@@ -173,9 +178,7 @@ if (backgroundMusic && musicToggle) {
     ];
 
     function getWinner() {
-        for (const line of winningLines) {
-            const [a, b, c] = line;
-
+        for (const [a, b, c] of winningLines) {
             if (
                 board[a] &&
                 board[a] === board[b] &&
@@ -184,7 +187,6 @@ if (backgroundMusic && musicToggle) {
                 return board[a];
             }
         }
-
         return null;
     }
 
@@ -192,6 +194,10 @@ if (backgroundMusic && musicToggle) {
         cells.forEach((cell, i) => {
             cell.textContent = board[i];
             cell.disabled = !!board[i] || gameOver;
+            cell.setAttribute(
+                "aria-label",
+                board[i] ? `Square ${i + 1}: ${board[i]}` : `Empty square ${i + 1}`
+            );
         });
     }
 
@@ -201,7 +207,7 @@ if (backgroundMusic && musicToggle) {
         if (winner === "X") {
             gameOver = true;
             status.textContent = "MISSION ACCOMPLISHED. YOU WON!";
-            reveal.hidden = false;
+            reveal.classList.remove("hidden");
             render();
             return true;
         }
@@ -224,12 +230,13 @@ if (backgroundMusic && musicToggle) {
     }
 
     function computerMove() {
+        if (gameOver) return;
+
         const available = board
             .map((value, index) => value === "" ? index : null)
             .filter(index => index !== null);
 
-        // Try to win first, then block the player.
-        function findMove(symbol) {
+        function findWinningMove(symbol) {
             for (const index of available) {
                 board[index] = symbol;
                 const wins = getWinner() === symbol;
@@ -237,18 +244,20 @@ if (backgroundMusic && musicToggle) {
 
                 if (wins) return index;
             }
-
             return null;
         }
 
-        let move = findMove("O");
+        // The system tries to win, then block Agent Bear.
+        let move = findWinningMove("O");
 
         if (move === null) {
-            move = findMove("X");
+            move = findWinningMove("X");
         }
 
         if (move === null) {
-            move = available[Math.floor(Math.random() * available.length)];
+            move = available[
+                Math.floor(Math.random() * available.length)
+            ];
         }
 
         if (move !== undefined && move !== null) {
@@ -275,19 +284,29 @@ if (backgroundMusic && musicToggle) {
 
             status.textContent = "The system is thinking...";
 
-            setTimeout(computerMove, 450);
+            computerTimer = setTimeout(computerMove, 450);
         });
     });
 
-    restart.addEventListener("click", () => {
+    function resetGame() {
+        clearTimeout(computerTimer);
+
         board = Array(9).fill("");
         gameOver = false;
         playerTurn = true;
-        reveal.hidden = true;
-        status.textContent = "Your turn, Agent Bear. You are X.";
-        render();
-    });
 
-    render();
+        reveal.classList.add("hidden");
+        status.textContent = "Your turn, Agent Bear. You are X.";
+
+        render();
+    }
+
+    restart.addEventListener("click", resetGame);
+
+    // Allow the mission popup to restart the game when File 01 opens.
+    window.resetAgentGame = resetGame;
+
+    resetGame();
 })();
+
 
