@@ -68,22 +68,37 @@ function openMission(index) {
   const m = missions[index];
 
   $("dialog-number").textContent =
-    `FILE ${(index + 1).toString().padStart(2,"0")} // DECRYPTED`;
+    `FILE ${(index + 1).toString().padStart(2, "0")} // DECRYPTED`;
 
   $("dialog-title").textContent = m.title;
   $("dialog-body").textContent = m.intro;
   $("dialog-gift").textContent = m.gift;
 
-  // Show the Tic-Tac-Toe game only in File 01.
+  // Show the correct game for each file.
   const firstGiftGame = $("firstGiftGame");
+  const secondGiftGame = $("secondGiftGame");
   const dialogGift = $("dialog-gift");
 
   if (firstGiftGame) {
     firstGiftGame.classList.toggle("hidden", index !== 0);
   }
 
+  if (secondGiftGame) {
+    secondGiftGame.classList.toggle("hidden", index !== 1);
+  }
+
+  // Hide the ordinary gift description for Files 01 and 02.
   if (dialogGift) {
-    dialogGift.classList.toggle("hidden", index === 0);
+    dialogGift.classList.toggle("hidden", index === 0 || index === 1);
+  }
+
+  // Reset the relevant game whenever its file is opened.
+  if (index === 0 && window.resetAgentGame) {
+    window.resetAgentGame();
+  }
+
+  if (index === 1 && window.resetWordleGame) {
+    window.resetWordleGame();
   }
 
   $("puzzle-area").classList.toggle("hidden", !m.puzzle);
@@ -95,10 +110,6 @@ function openMission(index) {
 
   if (activePuzzle) {
     $("puzzle-question").textContent = activePuzzle.q;
-  }
-
-  if (index === 0 && window.resetAgentGame) {
-    window.resetAgentGame();
   }
 
   dialog.showModal();
