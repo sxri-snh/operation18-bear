@@ -319,5 +319,182 @@ if (backgroundMusic && musicToggle) {
 
     resetGame();
 })();
+/* AGENT BEAR - WORDLE MISSION */
+(() => {
+    const grid = document.getElementById("wordleGrid");
+    const keyboard = document.getElementById("wordleKeyboard");
+    const status = document.getElementById("wordleStatus");
+    const reveal = document.getElementById("wordleReveal");
+    const restart = document.getElementById("wordleRestart");
 
+    if (!grid || !keyboard || !status || !reveal || !restart) return;
+
+    const answer = "LEWIS";
+    const rows = 6;
+    const columns = 5;
+
+    let guesses = [];
+    let currentGuess = "";
+    let gameOver = false;
+
+    const keys = "QWERTYUIOPASDFGHJKLZXCVBNM";
+
+    function buildBoard() {
+        grid.innerHTML = "";
+
+        for (let i = 0; i < rows * columns; i++) {
+            const cell = document.createElement("div");
+            cell.className = "wordle-cell";
+            grid.appendChild(cell);
+        }
+    }
+
+    function buildKeyboard() {
+        keyboard.innerHTML = "";
+
+        [...keys, "ENTER", "BACK"].forEach(key => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "wordle-key";
+            button.textContent = key;
+            button.addEventListener("click", () => handleKey(key));
+            keyboard.appendChild(button);
+        });
+    }
+
+    function renderCurrentGuess() {
+        const cells = grid.querySelectorAll(".wordle-cell");
+        const rowStart = guesses.length * columns;
+
+        for (let i = 0; i < columns; i++) {
+            cells[rowStart + i].textContent = currentGuess[i] || "";
+        }
+    }
+
+    function handleKey(key) {
+        if (gameOver) return;
+
+        if (key === "ENTER") {
+            submitGuess();
+        } else if (key === "BACK") {
+            currentGuess = currentGuess.slice(0, -1);
+            renderCurrentGuess();
+        } else if (/^[A-Z]$/.test(key) && currentGuess.length < columns) {
+            currentGuess += key;
+            renderCurrentGuess();
+        }
+    }
+
+    function submitGuess() {
+        if (currentGuess.length !== columns) {
+            status.textContent = "Your guess must contain five letters.";
+            return;
+        }
+
+        const guess = currentGuess;
+        guesses.push(guess);
+
+        const cells = grid.querySelectorAll(".wordle-cell");
+        const rowStart = (guesses.length - 1) * columns;
+
+        const remaining = answer.split("");
+        const results = Array(columns).fill("absent");
+
+        // First identify letters in the correct positions.
+        for (let i = 0; i < columns; i++) {
+            if (guess[i] === answer[i]) {
+                results[i] = "correct";
+                remaining[i] = null;
+            }
+        }
+
+        // Then identify letters in the word but in the wrong position.
+        for (let i = 0; i < columns; i++) {
+            if (results[i] === "correct") continue;
+
+            const found = remaining.indexOf(guess[i]);
+
+            if (found !== -1) {
+                results[i] = "present";
+                remaining[found] = null;
+            }
+        }
+
+        for (let i = 0; i < columns; i++) {
+            const cell = cells[rowStart + i];
+            cell.textContent = guess[i];
+            cell.classList.add(results[i]);
+        }
+
+        updateKeyboard(guess, results);
+        currentGuess = "";
+
+        if (guess === answer) {
+            gameOver = true;
+            status.textContent = "MISSION ACCOMPLISHED. YOU CRACKED THE CODE.";
+            reveal.classList.remove("hidden");
+        } else if (guesses.length >= rows) {
+            gameOver = true;
+            status.textContent = "MISSION FAILED. THE WORD WAS LEWIS.";
+        } else {
+            status.textContent =
+                `${rows - guesses.length} attempts remaining, Agent Bear.`;
+        }
+    }
+
+    function updateKeyboard(guess, results) {
+        const priority = {
+            absent: 1,
+            present: 2,
+            correct: 3
+        };
+
+        const buttons = keyboard.querySelectorAll(".wordle-key");
+
+        guess.split("").forEach((letter, i) => {
+            const button = [...buttons].find(
+                item => item.textContent === letter
+            );
+
+            if (!button) return;
+
+            const oldClass = ["correct", "present", "absent"]
+                .find(className => button.classList.contains(className));
+
+            if (!oldClass || priority[results[i]] > priority[oldClass]) {
+                button.classList.remove("correct", "present", "absent");
+                button.classList.add(results[i]);
+            }
+        });
+    }
+
+    document.addEventListener("keydown", event => {
+        if (document.getElementById("secondGiftGame").classList.contains("hidden")) {
+            return;
+        }
+
+        if (event.key === "Enter") {
+            handleKey("ENTER");
+        } else if (event.key === "Backspace") {
+            handleKey("BACK");
+        } else if (/^[a-zA-Z]$/.test(event.key)) {
+            handleKey(event.key.toUpperCase());
+        }
+    });
+
+    function resetWordle() {
+        guesses = [];
+        currentGuess = "";
+        gameOver = false;
+        reveal.classList.add("hidden");
+        status.textContent = "Enter your five-letter guess, Agent Bear.";
+        buildBoard();
+        buildKeyboard();
+    }
+
+    restart.addEventListener("click", resetWordle);
+    window.resetWordleGame = resetWordle;
+
+    resetWordle();
+})();
 
