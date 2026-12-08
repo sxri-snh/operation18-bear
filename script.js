@@ -76,7 +76,6 @@ function openMission(index) {
   $("dialog-body").textContent = m.intro;
   $("dialog-gift").textContent = m.gift;
 
-  // Show the correct game for each file.
   const firstGiftGame = $("firstGiftGame");
   const secondGiftGame = $("secondGiftGame");
   const dialogGift = $("dialog-gift");
@@ -89,29 +88,16 @@ function openMission(index) {
     secondGiftGame.classList.toggle("hidden", index !== 1);
   }
 
-  // Hide the ordinary gift description for Files 01 and 02.
   if (dialogGift) {
     dialogGift.classList.toggle("hidden", index === 0 || index === 1);
   }
 
-  // Reset the relevant game whenever its file is opened.
   if (index === 0 && window.resetAgentGame) {
     window.resetAgentGame();
   }
 
   if (index === 1 && window.resetWordleGame) {
     window.resetWordleGame();
-  }
-
-  $("puzzle-area").classList.toggle("hidden", !m.puzzle);
-  $("puzzle-reveal").classList.add("hidden");
-  $("puzzle-feedback").textContent = "";
-  $("puzzle-answer").value = "";
-
-  activePuzzle = m.puzzle || null;
-
-  if (activePuzzle) {
-    $("puzzle-question").textContent = activePuzzle.q;
   }
 
   dialog.showModal();
