@@ -28,7 +28,6 @@ const missions = [
 const $ = (id) => document.getElementById(id);
 const grid = $("missions");
 const dialog = $("file-dialog");
-let activePuzzle = null;
 
 function nowIST() {
   // Date.now() is an absolute timestamp; comparing it with ISO timestamps containing +05:30 is timezone-safe.
@@ -44,15 +43,21 @@ function timeLeft(ms) {
   const m = Math.floor((total % 3600) / 60), s = total % 60;
   return `${d}D ${String(h).padStart(2,"0")}H ${String(m).padStart(2,"0")}M ${String(s).padStart(2,"0")}S`;
 }
+let lastOpened = -1;
 function render() {
   const now = nowIST();
-  let opened = 0;
+  const opened = missions.filter(m => now >= new Date(m.date).getTime()).length;
+
+  // Rebuilding the grid every second destroys the buttons mid-click and resets hover.
+  // Only rebuild when the number of unlocked files changes.
+  if (opened === lastOpened) return;
+  lastOpened = opened;
+
   grid.innerHTML = "";
   missions.forEach((m, i) => {
     const unlocked = now >= new Date(m.date).getTime();
-    //const unlocked = TEST_MODE || now >= new Date(m.date).getTime();
-    if (unlocked) opened++;
     const card = document.createElement("button");
+    card.type = "button";
     card.className = `mission ${unlocked ? "unlocked" : ""} ${i === 17 ? "final" : ""}`;
     card.disabled = !unlocked;
     card.innerHTML = `
@@ -102,21 +107,9 @@ function openMission(index) {
 
   dialog.showModal();
 }
-//$("submit-answer").addEventListener("click", () => {
-//  if (!activePuzzle) return;
-//  const answer = $("puzzle-answer").value.trim().toLowerCase().replace(/[.!?]/g,"");
-//  const accepted = activePuzzle.a.map(a => a.toLowerCase());
-//  if (accepted.includes(answer)) {
- //   $("puzzle-feedback").textContent = "ACCESS GRANTED.";
-  //  $("puzzle-reveal").textContent = activePuzzle.reveal;
- //   $("puzzle-reveal").classList.remove("hidden");
- // } else {
- //   $("puzzle-feedback").textContent = "ACCESS DENIED. Review the clue and try again.";
- // }
-//});
-//$("puzzle-answer").addEventListener("keydown", e => { if (e.key === "Enter") $("submit-answer").click(); });
-//$("close-dialog").addEventListener("click", () => dialog.close());
-//dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+$("close-dialog").addEventListener("click", () => dialog.close());
+// Click on the dark backdrop (outside the dialog box) closes it too.
+dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
 
 function tick() {
   const now = new Date();
@@ -149,8 +142,6 @@ if (backgroundMusic && musicToggle) {
         }
     });
 }
-
-/* AGENT BEAR - TIC TAC TOE MISSION */
 
 /* AGENT BEAR - TIC TAC TOE MISSION */
 
@@ -457,11 +448,19 @@ if (backgroundMusic && musicToggle) {
     }
 
     document.addEventListener("keydown", event => {
-        if (document.getElementById("secondGiftGame").classList.contains("hidden")) {
-            return;
-        }
+        // Only react while the dialog is open AND the Wordle panel is showing.
+        const dlg = document.getElementById("file-dialog");
+        if (!dlg || !dlg.open) return;
+        if (document.getElementById("secondGiftGame").classList.contains("hidden")) return;
+
+        // Don't hijack shortcuts like Ctrl+C / Cmd+R.
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
 
         if (event.key === "Enter") {
+            // If an on-screen key has focus, Enter would also "click" it and type that letter.
+            if (event.target.closest && event.target.closest(".wordle-key")) {
+                event.preventDefault();
+            }
             handleKey("ENTER");
         } else if (event.key === "Backspace") {
             handleKey("BACK");
@@ -485,4 +484,3 @@ if (backgroundMusic && musicToggle) {
 
     resetWordle();
 })();
-
