@@ -3,7 +3,7 @@
 // Edit the titles, messages, gifts and puzzles below before publishing.
 
 const IST = "Asia/Kolkata";
-const TEST_MODE = false;
+//const TEST_MODE = false;
 const missions = [ 
   { date:"2026-12-04T12:00:00+05:30", title:"THE FIRST CONTACT", intro:"Every investigation begins with a first lead. This one begins with you.", gift:"[Add your opening letter or first surprise here.]" },
   { date:"2026-12-08T12:00:00+05:30", title:"EVIDENCE OF AFFECTION", intro:"The evidence is stacking up. Your next assignment is to inspect the clues.", gift:"[Add a favourite photo, memory or note here.]", puzzle:{q:"I have pages but I am not a book. I hold moments but cannot make them. What am I?", a:["photo album","album"], reveal:"Correct. Your next clue: some of my favourite moments are the ordinary ones with you."} },
@@ -49,8 +49,8 @@ function render() {
   let opened = 0;
   grid.innerHTML = "";
   missions.forEach((m, i) => {
-    //const unlocked = now >= new Date(m.date).getTime();
-    const unlocked = TEST_MODE || now >= new Date(m.date).getTime();
+    const unlocked = now >= new Date(m.date).getTime();
+    //const unlocked = TEST_MODE || now >= new Date(m.date).getTime();
     if (unlocked) opened++;
     const card = document.createElement("button");
     card.className = `mission ${unlocked ? "unlocked" : ""} ${i === 17 ? "final" : ""}`;
