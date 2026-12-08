@@ -102,21 +102,21 @@ function openMission(index) {
 
   dialog.showModal();
 }
-$("submit-answer").addEventListener("click", () => {
-  if (!activePuzzle) return;
-  const answer = $("puzzle-answer").value.trim().toLowerCase().replace(/[.!?]/g,"");
-  const accepted = activePuzzle.a.map(a => a.toLowerCase());
-  if (accepted.includes(answer)) {
-    $("puzzle-feedback").textContent = "ACCESS GRANTED.";
-    $("puzzle-reveal").textContent = activePuzzle.reveal;
-    $("puzzle-reveal").classList.remove("hidden");
-  } else {
-    $("puzzle-feedback").textContent = "ACCESS DENIED. Review the clue and try again.";
-  }
-});
-$("puzzle-answer").addEventListener("keydown", e => { if (e.key === "Enter") $("submit-answer").click(); });
-$("close-dialog").addEventListener("click", () => dialog.close());
-dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+//$("submit-answer").addEventListener("click", () => {
+//  if (!activePuzzle) return;
+//  const answer = $("puzzle-answer").value.trim().toLowerCase().replace(/[.!?]/g,"");
+//  const accepted = activePuzzle.a.map(a => a.toLowerCase());
+//  if (accepted.includes(answer)) {
+ //   $("puzzle-feedback").textContent = "ACCESS GRANTED.";
+  //  $("puzzle-reveal").textContent = activePuzzle.reveal;
+ //   $("puzzle-reveal").classList.remove("hidden");
+ // } else {
+ //   $("puzzle-feedback").textContent = "ACCESS DENIED. Review the clue and try again.";
+ // }
+//});
+//$("puzzle-answer").addEventListener("keydown", e => { if (e.key === "Enter") $("submit-answer").click(); });
+//$("close-dialog").addEventListener("click", () => dialog.close());
+//dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
 
 function tick() {
   const now = new Date();
